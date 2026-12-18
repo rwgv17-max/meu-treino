@@ -13,7 +13,7 @@
    PICTURE: o semáforo desenhado é o botão do check-in; bonecos animados demonstram cada movimento.
    COLOUR and TYPE: grafite e branco, laranja de sinalização como destaque, as três cores do semáforo só para status; Archivo.
    LAYOUT: coluna única de celular, barra de abas embaixo, player em tela cheia com botões grandes. */
-:root{color-scheme:light dark;--bg:light-dark(#f3f3f0,#0f1013);--card:light-dark(#fff,#1a1c21);--ink:light-dark(#15161a,#f0f0ec);--mute:light-dark(#5d6068,#a3a6ae);--line:light-dark(#e2e2dc,#2a2d34);--acc:#ff5b1f;--acc2:light-dark(#fff1ea,#33190f);--g:#1f9d5c;--y:#e6a700;--r:#df3b26;--house:#1d1f24;--fig:light-dark(#15161a,#f0f0ec);--far:light-dark(#9aa0aa,#6b707b);--eq:light-dark(#2a2d34,#0c0d10);--stg:var(--acc2)}
+:root{color-scheme:light dark;--bg:light-dark(#f3f3f0,#0f1013);--card:light-dark(#fff,#1a1c21);--ink:light-dark(#15161a,#f0f0ec);--mute:light-dark(#5d6068,#a3a6ae);--line:light-dark(#e2e2dc,#2a2d34);--acc:#ff5b1f;--acc2:light-dark(#fff1ea,#33190f);--g:#1f9d5c;--y:#e6a700;--r:#df3b26;--house:#1d1f24;--fig:light-dark(#15161a,#f0f0ec);--far:light-dark(#9aa0aa,#6b707b);--eq:light-dark(#2a2d34,#0c0d10);--accf:light-dark(#ffb08f,#9a4322);--band:light-dark(#1f78d1,#4aa3ff);--stg:var(--acc2)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
@@ -253,7 +253,7 @@ prl:{cap:['Sobe o quadril','Segura'],hold:2,m:'p',f:'core',pr:[MAT]},
 cop:{cap:['Sobe o quadril','Segura'],hold:2,m:'p',f:'add',pr:[MAT,['chair',150,100,34]]},
 sal:{cap:['Salta pequeno','Aterrissa macio'],fast:1,f:'calf'},
 pml:{cap:['Passo para o lado','Volta sem juntar'],m:'f',f:'glute',pr:[['mini','k','k2']]},
-rmb:{pole:1,cap:['Puxa o peito até a barra','Desce devagar · 3 s'],m:'s',f:'back',pr:[['pole',152]]},
+rmb:{pole:1,_mv:{a:1},cap:['Puxa o peito até a barra','Desce devagar · 3 s'],m:'s',f:'back',pr:[['pole',152]]},
 afb:{d:1,cap:['Sobe pela perna da frente','Desce em 3 s'],m:'p',f:'quad',pr:[['pole',123]]},
 agl:{d:1,cap:['Sobe empurrando o chão','Desce em 3 s'],m:'p',f:'quad',pr:[['chair',42,100,32],['band2','f','w']]},
 sep:{an:1,cap:['Empurra à frente','Volta devagar'],m:'w',f:'chest',pr:[['pole',14,38],['band','door','w']]},
@@ -266,7 +266,9 @@ for(const k in META){Object.assign(X[k],META[k])}
 const L=(a,b,cl)=>a&&b?`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}"${cl?` class="${cl}"`:''}/>`:'';
 const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
 function pose(ex,t){const A=ex.A,B=ex.B||ex.A,o={};for(const k of new Set([...Object.keys(A),...Object.keys(B)])){const a=A[k]||B[k],b=B[k]||A[k];o[k]=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]}
-for(const k of['e','w','k','f'])if(!o[k+'2'])o[k+'2']=o[k];if(!ex.fr){if(!o.t)o.t=[o.f[0]+8,o.f[1]];o.t2=[o.f2[0]+8,o.f2[1]]}return o}
+for(const k of['e','w','k','f'])if(!o[k+'2'])o[k+'2']=o[k];ik(o,'s','e','w',21);ik(o,'s','e2','w2',21);ik(o,'p','k','f',30);ik(o,'p','k2','f2',30);if(!ex.fr){if(!o.t)o.t=[o.f[0]+8,o.f[1]];o.t2=[o.f2[0]+8,o.f2[1]]}return o}
+function ik(o,r,m,e,l){const a=o[r],b=o[e],g=o[m];if(!a||!b||!g)return;const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||.01;const L1=Math.max(l,d/2+.01);const h=Math.sqrt(L1*L1-d*d/4),mx=a[0]+dx/2,my=a[1]+dy/2,nx=-dy/d*h,ny=dx/d*h;const c1=[mx+nx,my+ny],c2=[mx-nx,my-ny];o[m]=Math.hypot(c1[0]-g[0],c1[1]-g[1])<Math.hypot(c2[0]-g[0],c2[1]-g[1])?c1:c2}
+function moving(ex){if(ex._mv)return ex._mv;const A=pose(ex,0),B=pose(ex,1),rel=(o,r,e)=>[o[e][0]-o[r][0],o[e][1]-o[r][1]],dv=(r,e)=>{const a=rel(A,r,e),b=rel(B,r,e);return Math.hypot(a[0]-b[0],a[1]-b[1])};const m=ex.sym||ex.hold||ex.na?{}:{a:dv('s','w')>12,a2:dv('s','w2')>12,l:dv('p','f')>12,l2:dv('p','f2')>12};return ex._mv=m}
 function spot(o,f){return{glute:[o.p[0]-3,o.p[1]],quad:mid(o.p,o.k),ham:mid(o.p,o.k),back:mid(o.s,mid(o.s,o.p)),core:mid(o.s,o.p),chest:[o.s[0]+2,o.s[1]+3],sho:o.s,bi:mid(o.s,o.e),tri:mid(o.s,o.e),calf:mid(o.k,o.f),add:mid(o.p,o.k2)}[f]}
 function draw(ex,t,cap){const o=pose(ex,t);let back='',front='';let door=null;
 for(const p of ex.pr||[]){const k=p[0];
@@ -285,11 +287,17 @@ if(k==='bar'){const w=o[p[1]];front+=`<circle class="pl" cx="${w[0].toFixed(1)}"
 // seta do movimento
 let arr='';if(ex.m&&!ex.sym){const a0=pose(ex,0)[ex.m],a1=pose(ex,1)[ex.m];let[a,b]=ex.d?[a1,a0]:[a0,a1];const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);if(len>9){const nx=-dy/len*13,ny=dx/len*13;const s0=[a[0]+nx+dx*.12,a[1]+ny+dy*.12],s1=[a[0]+nx+dx*.88,a[1]+ny+dy*.88];const ang=Math.atan2(dy,dx)*180/Math.PI;arr=`<g class="ar">${L(s0,s1)}<path d="M0 0 L-7 -4.5 L-7 4.5Z" transform="translate(${s1[0].toFixed(1)},${s1[1].toFixed(1)}) rotate(${ang.toFixed(0)})"/></g>`}}
 const fs=ex.f?spot(o,ex.f):null;const glow=fs?`<circle class="gl" cx="${fs[0].toFixed(1)}" cy="${fs[1].toFixed(1)}" r="15" fill="url(#g)" opacity="${(.45+.55*t).toFixed(2)}"/>`:'';
-const seg=(a,b,c)=>L(a,b,'ol '+c)+L(a,b,c);
-const far=seg(o.s,o.e2,'far')+seg(o.e2,o.w2,'far')+seg(o.p,o.k2,'far')+seg(o.k2,o.f2,'far')+seg(o.f2,o.t2,'far ft');
-const near=seg(o.s,o.p,'tor')+seg(o.p,o.k,'')+seg(o.k,o.f,'')+seg(o.f,o.t,'ft')+seg(o.s,o.e,'')+seg(o.e,o.w,'')+L(o.s,o.h,'nk');
-return `<defs><radialGradient id="g"><stop offset="0" stop-color="#ff5b1f" stop-opacity=".75"/><stop offset="1" stop-color="#ff5b1f" stop-opacity="0"/></radialGradient></defs><line class="fl" x1="0" y1="127" x2="200" y2="127"/>${back}${arr}<g class="bdy">${far}${glow}${near}</g><circle class="hd" cx="${o.h[0].toFixed(1)}" cy="${o.h[1].toFixed(1)}" r="9"/><circle class="hw" cx="${o.h[0].toFixed(1)}" cy="${o.h[1].toFixed(1)}" r="9"/>${front}`}
-const SVGCSS=`<style>.bdy line{stroke:var(--fig);stroke-width:7;stroke-linecap:round}.bdy line.ol{stroke:var(--stg);stroke-width:11}.bdy .tor{stroke-width:11}.bdy .ol.tor{stroke-width:15}.bdy .far{stroke:var(--far)}.bdy .ol.far{stroke:var(--stg)}.bdy .ft{stroke-width:5}.bdy .ol.ft{stroke-width:8}.bdy .nk{stroke-width:6}.hd{fill:var(--fig)}.hw{fill:none;stroke:var(--stg);stroke-width:2}.fl{stroke:var(--mute);stroke-width:2;opacity:.55}.mat{fill:var(--acc);opacity:.35}.door{fill:var(--far);opacity:.55}.pole{fill:var(--far)}.poleh{fill:#fff;opacity:.55}.hinge{fill:var(--fig)}.eq2{fill:var(--far);opacity:.75}.eq2 rect{fill:var(--far)}.bd{stroke:var(--acc);stroke-width:3;stroke-linecap:round}.an{fill:var(--fig)}.mb{stroke:var(--acc);stroke-width:6;stroke-linecap:round}.pl{fill:var(--eq);stroke:var(--acc);stroke-width:1.6}.pl2{fill:none;stroke:var(--acc);stroke-width:1;opacity:.6}.hole{fill:var(--stg)}.hb{fill:var(--far)}.ar line{stroke:var(--acc);stroke-width:2.5;stroke-dasharray:4 3}.ar path{fill:var(--acc)}</style>`;
+const mv=moving(ex),F=n=>n.toFixed(1);
+const seg=(a,b,w,c)=>a&&b?`<line x1="${F(a[0])}" y1="${F(a[1])}" x2="${F(b[0])}" y2="${F(b[1])}" class="ol" style="stroke-width:${w+4}"/><line x1="${F(a[0])}" y1="${F(a[1])}" x2="${F(b[0])}" y2="${F(b[1])}" class="${c}" style="stroke-width:${w}"/>`:'';
+const dot=(a,r,c)=>`<circle cx="${F(a[0])}" cy="${F(a[1])}" r="${r+2}" class="olc"/><circle cx="${F(a[0])}" cy="${F(a[1])}" r="${r}" class="${c}"/>`;
+const arm=(e,w,c)=>seg(o.s,o[e],8,c)+seg(o[e],o[w],6.5,c)+dot(o[w],3.6,c+' hand');
+const leg=(k,f,t,c)=>seg(o.p,o[k],10.5,c)+seg(o[k],o[f],8,c)+seg(o[f],o[t],5.5,c);
+const tx=o.p[0]-o.s[0],ty=o.p[1]-o.s[1],tl=Math.hypot(tx,ty)||1,qx=-ty/tl,qy=tx/tl;
+const torso=`<path class="torso" d="M${F(o.s[0]+qx*7.5)} ${F(o.s[1]+qy*7.5)}L${F(o.p[0]+qx*6)} ${F(o.p[1]+qy*6)}L${F(o.p[0]-qx*6)} ${F(o.p[1]-qy*6)}L${F(o.s[0]-qx*7.5)} ${F(o.s[1]-qy*7.5)}Z"/>`;
+const far=leg('k2','f2','t2',mv.l2?'mvf':'far')+arm('e2','w2',mv.a2?'mvf':'far');
+const near=seg(o.s,o.h,6,'nk')+torso+leg('k','f','t',mv.l?'mv':'nr')+arm('e','w',mv.a?'mv':'nr');
+return `<defs><radialGradient id="g"><stop offset="0" stop-color="#ff5b1f" stop-opacity=".75"/><stop offset="1" stop-color="#ff5b1f" stop-opacity="0"/></radialGradient></defs><line class="fl" x1="0" y1="127" x2="200" y2="127"/>${back}${arr}<g class="bdy">${far}${glow}${near}</g><circle class="hd" cx="${o.h[0].toFixed(1)}" cy="${o.h[1].toFixed(1)}" r="9.5"/><circle class="hw" cx="${o.h[0].toFixed(1)}" cy="${o.h[1].toFixed(1)}" r="10.5"/>${front}`}
+const SVGCSS=`<style>.bdy line{stroke:var(--fig);stroke-linecap:round}.bdy line.ol{stroke:var(--stg)}.bdy .far{stroke:var(--far);fill:var(--far)}.bdy .mv{stroke:var(--acc);fill:var(--acc)}.bdy .mvf{stroke:var(--accf);fill:var(--accf)}.bdy .nr{fill:var(--fig)}.bdy .olc{fill:var(--stg)}.torso{fill:var(--fig);stroke:var(--fig);stroke-width:5;stroke-linejoin:round;paint-order:stroke}.hd{fill:var(--fig)}.hw{fill:none;stroke:var(--stg);stroke-width:2.5}.fl{stroke:var(--mute);stroke-width:2;opacity:.55}.mat{fill:var(--acc);opacity:.35}.door{fill:var(--far);opacity:.55}.pole{fill:var(--far)}.poleh{fill:#fff;opacity:.55}.hinge{fill:var(--fig)}.eq2{fill:var(--far);opacity:.75}.eq2 rect{fill:var(--far)}.bd{stroke:var(--band);stroke-width:3.5;stroke-linecap:round}.an{fill:var(--band)}.mb{stroke:var(--band);stroke-width:6;stroke-linecap:round}.pl{fill:var(--eq);stroke:var(--acc);stroke-width:1.6}.pl2{fill:none;stroke:var(--acc);stroke-width:1;opacity:.6}.hole{fill:var(--stg)}.hb{fill:var(--far)}.ar line{stroke:var(--acc);stroke-width:2.5;stroke-dasharray:4 3}.ar path{fill:var(--acc)}</style>`;
 const svg=(ex,t)=>`<svg viewBox="0 -30 200 160" aria-hidden="true">${SVGCSS}${draw(ex,t)}</svg>`;
 const thumb=id=>`<span class="thumb">${svg(X[id],1)}</span>`;
 const stage=(id,tag)=>`<div class="stage" data-anim="${id}">${svg(X[id],1)}${tag?`<span class="tag">${tag}</span>`:''}<span class="cap"></span></div>`;
