@@ -418,11 +418,16 @@ layer.innerHTML=`<div class="player" role="dialog" aria-label="Treino"><div clas
 runAnims();layer.querySelector('.pb').scrollTop=0}
 
 /* ---------- botão voltar ---------- */
-let depth=(history.state&&history.state.d)||0;if(!history.state)try{history.replaceState({d:0},'')}catch(e){}
+let depth=(history.state&&history.state.d)||0;if(!history.state)try{history.replaceState({d:0,root:1},'')}catch(e){}
+let guarded=!!(history.state&&!history.state.root),rootT=0;
+function guard(){if(guarded)return;guarded=true;try{history.pushState({d:0},'')}catch(e){}}
+addEventListener('pointerdown',guard,true);addEventListener('keydown',guard,true);
+function toast(m){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#15161a;color:#fff;padding:10px 16px;border-radius:99px;font-weight:700;font-size:15px;z-index:60;white-space:nowrap';document.body.appendChild(t)}t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2500)}
 function push(){depth++;try{history.pushState({d:depth},'')}catch(e){}}
 function back(){if(depth>0)history.back();else backOne()}
 function backOne(){if(RT){endR();return}const sh=document.getElementById('sheet');if(sh){sh.remove();runAnims();return}if(P){if(P.i>0){P.i--;renderP()}else{P=null;renderP();route()}}}
-addEventListener('popstate',e=>{const tg=(e.state&&e.state.d)||0;while(depth>tg){backOne();depth--}if(depth<tg)depth=tg});
+addEventListener('popstate',e=>{const st=e.state||{},tg=st.d||0;while(depth>tg){backOne();depth--}if(depth<tg)depth=tg;
+if(st.root&&depth===0){guarded=false;const h=location.hash||'#hoje';if(h!=='#hoje'&&h!=='#'){history.replaceState({d:0,root:1},'','#hoje');route();guard();return}toast('Toque em voltar de novo para sair');clearTimeout(rootT);rootT=setTimeout(guard,2600)}});
 function leave(){const n=(P?P.d0:0)-depth;P=null;renderP();route();if(n<0)history.go(n)}
 function sheet(html){const had=document.getElementById('sheet');if(had)had.remove();layer.insertAdjacentHTML('beforeend',html);if(!had)push();runAnims()}
 
