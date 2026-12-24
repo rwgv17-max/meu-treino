@@ -1,4 +1,4 @@
-const C='treino-v'+'12230030',F=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png',...['sq','bt','sup','afu','pd','lat','wk','dev','gob','rmb','stp','agl','rms','car','rem','plt','afb','br'].flatMap(i=>['fig/'+i+'-a.webp','fig/'+i+'-b.webp'])];
+const C='treino-v'+'12240030',F=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png',...['sq','bt','sup','afu','pd','lat','wk','dev','gob','rmb','stp','agl','rms','car','rem','plt','afb','br','ros','pux','pml'].flatMap(i=>['fig/'+i+'-a.webp','fig/'+i+'-b.webp'])];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;e.respondWith(fetch(e.request,{cache:'no-cache'}).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp)).catch(()=>{});return r}).catch(()=>caches.match(e.request).then(r=>r||caches.match('index.html'))))});
